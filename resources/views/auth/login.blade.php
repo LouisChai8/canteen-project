@@ -8,100 +8,127 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-[#f8f6f7] min-h-screen flex items-center justify-center p-4 font-sans">
-    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row items-stretch">
+<body class="min-h-screen bg-[#f5efe9] text-stone-800 antialiased selection:bg-[#59142b] selection:text-white">
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
 
-        <!-- Form Left -->
-        <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-between space-y-6">
-            <div class="text-right text-xs text-slate-500">
-                Belum punya akun? <a href="{{ route('register') }}"
-                    class="font-bold text-slate-900 hover:underline">Daftar sekarang</a>
-            </div>
+        <!-- Kiri: Editorial Canteen Showcase -->
+        <div class="hidden lg:flex lg:col-span-6 xl:col-span-7 relative bg-[#59142b] text-white p-12 flex-col justify-between overflow-hidden">
+            <img src="{{ asset('images/auth-hero-login.png') }}" alt="Menu Kantin SEMAT"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-35 mix-blend-luminosity">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#3d0b1d]/90 via-[#59142b]/80 to-[#290612]/95"></div>
 
-            <div class="space-y-2">
-                <h1 class="text-3xl font-extrabold text-[#59142b]">Masuk ke Akunmu</h1>
-                <p class="text-xs text-slate-500">Masuk untuk melanjutkan memesan makanan di kantin SEMAT.</p>
-            </div>
-
-            @if ($errors->has('login'))
-                <div class="p-3 rounded-xl bg-rose-100 text-rose-800 text-xs font-semibold">
-                    {{ $errors->first('login') }}
+            <!-- Top Bar -->
+            <div class="relative z-10 flex items-center justify-between">
+                <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2 rounded-full">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                    <span class="text-xs font-bold tracking-widest uppercase">SEMAT • Kantin</span>
                 </div>
-            @endif
+                <span class="text-xs text-rose-100/75 font-medium">Jam Istirahat Siap Pesan</span>
+            </div>
 
-            <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
-                    <div class="relative">
-                        <input type="text" name="email" value="{{ old('email') }}" required
-                            placeholder="Masukkan Email"
-                            class="w-full pl-10 pr-4 py-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#59142b]">
-                        <div class="absolute left-3 top-3.5 text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                            </svg>
+            <!-- Center Copy + Mini Menu Card -->
+            <div class="relative z-10 my-auto max-w-xl space-y-6">
+                <h1 class="text-4xl xl:text-5xl font-black tracking-tight leading-[1.1]">
+                    Jajan di kantin SEMAT.
+                </h1>
+                <p class="text-sm text-rose-100/80 leading-relaxed max-w-md">
+                    Pilih menu favorit kalian dari kelas, atur catatan pesanan, lalu ambil pas waktunya tiba. Simpel, cepat, dan anti antri panjang.
+                </p>
+
+                <!-- Floating Highlight Strip -->
+                <div class="bg-[#fffaf5] text-stone-800 rounded-2xl p-4 shadow-2xl border border-amber-200/60 max-w-md flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-xl bg-[#59142b] text-amber-300 flex items-center justify-center font-black text-lg shrink-0">
+                            #1
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-[#59142b]">Best Seller di kantin SEMAT</p>
+                            <p class="text-sm font-extrabold text-stone-900">Nasi Ayam Geprek &bull; Es Matcha Latte</p>
+                            <p class="text-[11px] text-stone-500">Siap disiapkan setiap hari di SEMAT</p>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-                    <div class="relative">
-                        <input type="password" name="password" required placeholder="Masukkan password"
-                            class="w-full pl-10 pr-4 py-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#59142b]">
-                        <div class="absolute left-3 top-3.5 text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="submit"
-                    class="w-full bg-[#59142b] text-white font-bold py-3 rounded-xl hover:opacity-90 transition text-xs tracking-wider">
-                    MASUK &rarr;
-                </button>
-            </form>
-
-            <div class="space-y-3">
-                <div class="relative flex items-center justify-center">
-                    <div class="border-t border-slate-200 w-full"></div>
-                    <span class="bg-white px-3 text-[10px] text-slate-400 font-semibold absolute">atau masuk
-                        dengan</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button
-                        class="flex items-center justify-center gap-2 border border-slate-200 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24">
-                            <path fill="#4285F4"
-                                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
-                            <path fill="#34A853"
-                                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.15C3.26 21.3 7.31 24 12 24z" />
-                            <path fill="#FBBC05"
-                                d="M5.28 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.39l3.99-3.15z" />
-                            <path fill="#EA4335"
-                                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.61l3.99 3.15c.95-2.85 3.6-4.96 6.72-4.96z" />
-                        </svg>
-                        GOOGLE
-                    </button>
-                    <button
-                        class="flex items-center justify-center gap-2 border border-slate-200 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
-                        🎓 SEKOLAH
-                    </button>
-                </div>
+            <!-- Bottom -->
+            <div class="relative z-10 flex items-center justify-between text-xs text-rose-100/65 pt-4 border-t border-white/10">
+                <span>SEMAT Kantin Sekolah</span>
+                <span>Pesan Menu Tanpa Antri</span>
             </div>
         </div>
 
-        <!-- Banner Right (Image Background) -->
-        <div class="w-full md:w-1/2 relative bg-[#4a1024] overflow-hidden min-h-[400px] md:min-h-full">
-            <img src="{{ asset('images/auth-hero-login.png') }}" alt="SEMAT Kantin Sekolah"
-                class="absolute inset-0 w-full h-full object-cover object-left">
+        <!-- Kanan: Form Login -->
+        <div class="lg:col-span-6 xl:col-span-5 flex flex-col justify-between p-6 sm:p-10 xl:p-14 bg-[#fffdfb]">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+                <a href="{{ route('login') }}" class="flex items-center gap-2 text-[#59142b] font-black tracking-tight text-lg">
+                    <span class="w-8 h-8 rounded-lg bg-[#59142b] text-amber-300 flex items-center justify-center text-sm">S</span>
+                    <span>SEMAT</span>
+                </a>
+                <a href="{{ route('register') }}"
+                    class="text-xs font-bold px-4 py-2 rounded-full border border-[#59142b]/25 text-[#59142b] hover:bg-[#59142b] hover:text-white transition">
+                    Buat Akun
+                </a>
+            </div>
+
+            <!-- Main Form Box -->
+            <div class="my-auto py-10 max-w-md w-full mx-auto space-y-7">
+                <div class="space-y-1.5">
+                    <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9e3b5b]">Selamat Datang Kembali</p>
+                    <h2 class="text-3xl font-black text-stone-900 tracking-tight">Masuk ke Akun kalian</h2>
+                    <p class="text-xs text-stone-500">Masukkan email dan password yang udah terdaftar buat mulai jajan.</p>
+                </div>
+
+                @if (session('success'))
+                    <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if ($errors->has('login'))
+                    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                        {{ $errors->first('login') }}
+                    </div>
+                @endif
+
+                <form action="{{ route('login.post') }}" method="POST" class="space-y-5">
+                    @csrf
+
+                    <div class="space-y-1.5">
+                        <label for="email" class="block text-xs font-bold text-stone-700">Alamat Email</label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
+                            placeholder="contoh@murid.com"
+                            class="w-full px-4 py-3.5 text-sm bg-[#f7f2ed] border border-stone-200/90 rounded-2xl text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-[#59142b] focus:ring-4 focus:ring-[#59142b]/10 transition">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label for="password" class="block text-xs font-bold text-stone-700">Password</label>
+                        </div>
+                        <input id="password" type="password" name="password" required
+                            placeholder="Masukkan Password"
+                            class="w-full px-4 py-3.5 text-sm bg-[#f7f2ed] border border-stone-200/90 rounded-2xl text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-[#59142b] focus:ring-4 focus:ring-[#59142b]/10 transition">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-[#59142b] hover:bg-[#430d1f] active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl text-sm tracking-wide shadow-lg shadow-[#59142b]/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Masuk Sekarang</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </button>
+                </form>
+
+                <div class="pt-2 text-center text-xs text-stone-500">
+                    Belum punya akun?
+                    <a href="{{ route('register') }}" class="font-extrabold text-[#59142b] underline underline-offset-4 hover:text-[#3d0b1d]">
+                        Daftar di sini
+                    </a>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center lg:text-left text-[11px] text-stone-400">
+                SEMAT Canteen System &bull; Kelompok 4 PL 
+            </div>
         </div>
 
     </div>
