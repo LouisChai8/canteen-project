@@ -10,28 +10,43 @@
 
 <body class="bg-[#f8f6f6] text-slate-800 font-sans flex flex-col min-h-screen">
 
+    @php
+        $userId = auth()->id();
+        $hasCart = $userId ? \App\Models\Cart::where('user_id', $userId)->exists() : false;
+        $hasActiveOrder = $userId
+            ? \App\Models\Order::where('user_id', $userId)->whereIn('status', ['pending', 'processing'])->exists()
+            : false;
+    @endphp
+
     <!-- Header -->
     <header
         class="relative bg-gradient-to-r from-[#56021F] via-[#59142b] to-[#D17D98] text-white px-8 py-3 flex items-center justify-between sticky top-0 z-50 shadow-md">
-        
-        <!-- Logo SEMAT-->
+
         <a href="{{ route('catalog') }}" class="text-xl font-bold tracking-wider">SEMAT</a>
 
-        <!-- Nav Katalog, Pesanan saya, Pembayaran, Riwayat -->
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium absolute left-1/2 -translate-x-1/2">
             <a href="{{ route('catalog') }}" class="hover:text-pink-200 transition">Katalog</a>
-            <a href="{{ route('orders') }}" class="hover:text-pink-200 transition">Pesanan Saya</a>
-            <a href="{{ route('checkout') }}" class="hover:text-pink-200 transition">Pembayaran</a>
+
+            @if ($hasActiveOrder)
+                <a href="{{ route('orders') }}" class="hover:text-pink-200 transition">Pesanan Saya</a>
+            @else
+                <span class="opacity-45 cursor-not-allowed select-none" title="Belum ada pesanan aktif">Pesanan Saya</span>
+            @endif
+
+            @if ($hasCart)
+                <a href="{{ route('checkout') }}" class="hover:text-pink-200 transition">Pembayaran</a>
+            @else
+                <span class="opacity-45 cursor-not-allowed select-none" title="Keranjang masih kosong">Pembayaran</span>
+            @endif
+
             <a href="{{ route('history') }}" class="hover:text-pink-200 transition">Riwayat</a>
         </nav>
 
-        <!-- Profile n Cart -->
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-full bg-slate-300 overflow-hidden border border-white/50">
                 <img src="{{ asset('images/Profile.png') }}" alt="Profile" class="w-full h-full object-cover">
             </div>
 
-            <!-- Tombol Logout -->
             <form action="{{ route('logout') }}" method="POST" class="inline">
                 @csrf
                 <button type="submit"

@@ -18,20 +18,20 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Akun Admin Tetap (Lynelle)
         User::updateOrCreate(
-            ['email' => 'jolene@admin.com'],
+            ['email' => 'louis@admin.com'],
             [
-                'name' => 'Lynelle',
-                'password' => Hash::make('prettyjolene'),
+                'name' => 'Louis',
+                'password' => Hash::make('12345'),
                 'role' => 'admin',
             ]
         );
 
         // 2. Akun User Tetap (Jolene)
         User::updateOrCreate(
-            ['email' => 'jolene@user.com'],
+            ['email' => 'louis@user.com'],
             [
-                'name' => 'Jolene',
-                'password' => Hash::make('prettyjolene'),
+                'name' => 'Louis',
+                'password' => Hash::make('12345'),
                 'role' => 'user',
             ]
         );
