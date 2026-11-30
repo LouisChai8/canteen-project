@@ -4,15 +4,21 @@
 <div class="max-w-4xl mx-auto space-y-6 pb-20">
 
     @if (session('success'))
-        <x-alert class="mb-4 bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs p-4 rounded-2xl">
+        <div class="bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold p-4 rounded-2xl">
             {{ session('success') }}
-        </x-alert>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold p-4 rounded-2xl">
+            {{ session('error') }}
+        </div>
     @endif
 
     <div class="flex items-center justify-between">
         <div>
             <h2 class="text-2xl font-bold text-[#59142b]">Pesanan Saya</h2>
-            <p class="text-xs text-slate-500">Pantau status pesanan makanan &amp; minumanmu di sini.</p>
+            <p class="text-xs text-slate-500">Tunjukkan kode pengambilan ke penjaga kantin saat ambil pesanan.</p>
         </div>
     </div>
 
@@ -28,15 +34,22 @@
         <div class="space-y-4">
             @foreach ($orders as $order)
                 <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ID Pesanan</span>
                             <span class="text-xs font-extrabold text-slate-800">#ORD-{{ $order->id }}</span>
                         </div>
 
-                        <span class="px-3 py-1 rounded-full text-[11px] font-bold {{ $order->status === 'processing' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
-                            {{ $order->status === 'processing' ? 'Sedang Disiapkan' : 'Menunggu Konfirmasi' }}
-                        </span>
+                        <div class="flex items-center gap-2.5">
+                            <div class="bg-[#f5efe9] border border-[#59142b]/25 px-3.5 py-1.5 rounded-xl text-center">
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-[#59142b]/75 block">Kode Ambil</span>
+                                <span class="text-sm font-black tracking-widest text-[#59142b]">{{ $order->pickup_code }}</span>
+                            </div>
+
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold {{ $order->status === 'processing' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                {{ $order->status === 'processing' ? 'Sedang Disiapkan' : 'Menunggu Konfirmasi' }}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="space-y-3">

@@ -1,9 +1,33 @@
 @extends('layouts.admin')
 
 @section('content')
-    <!-- Main Content -->
     <main class="max-w-6xl mx-auto w-full px-6 py-8 space-y-6 flex-grow">
-        <h1 class="text-2xl font-black text-slate-900">Dashboard Penjual</h1>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <h1 class="text-2xl font-black text-slate-900">Dashboard Penjual</h1>
+
+            <!-- Form Verifikasi Kode Ambil -->
+            <form action="{{ route('orders.verify_code') }}" method="POST" class="flex items-center gap-2">
+                @csrf
+                <input type="text" name="pickup_code" required maxlength="10" placeholder="Masukkan kode ambil..."
+                    class="px-4 py-2.5 text-xs font-bold uppercase tracking-widest bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-[#59142b]">
+                <button type="submit"
+                    class="bg-[#59142b] hover:bg-[#430f20] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    Verifikasi &amp; Selesai
+                </button>
+            </form>
+        </div>
+
+        @if (session('success'))
+            <div class="bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold p-4 rounded-2xl">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="bg-rose-100 border border-rose-300 text-rose-800 text-xs font-semibold p-4 rounded-2xl">
+                {{ session('error') }}
+            </div>
+        @endif
 
         <!-- Stats Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -19,9 +43,7 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold text-slate-500">Total Pesanan Hari Ini</p>
-                    <h3 class="text-2xl font-black text-slate-900">28</h3>
-                    <p class="text-[11px] font-bold text-emerald-600 mt-0.5">↑ 12% <span
-                            class="font-normal text-slate-400">dari kemarin</span></p>
+                    <h3 class="text-2xl font-black text-slate-900">{{ $todayOrdersCount }}</h3>
                 </div>
             </div>
 
@@ -37,9 +59,7 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold text-slate-500">Total Pendapatan Hari Ini</p>
-                    <h3 class="text-2xl font-black text-slate-900">Rp728.000</h3>
-                    <p class="text-[11px] font-bold text-emerald-600 mt-0.5">↑ 18% <span
-                            class="font-normal text-slate-400">dari kemarin</span></p>
+                    <h3 class="text-2xl font-black text-slate-900">Rp{{ number_format((int) $todayRevenue, 0, ',', '.') }}</h3>
                 </div>
             </div>
         </div>
@@ -83,12 +103,6 @@
                     </div>
                     <h2 class="text-base font-extrabold text-slate-900">Pesanan Terbaru</h2>
                 </div>
-
-                <!-- Trigger Pop-up Modal -->
-                <button @click="showModal = true"
-                    class="text-xs font-bold text-[#59142b] hover:underline flex items-center gap-1 cursor-pointer">
-                    Lihat Semua &rarr;
-                </button>
             </div>
 
             <div class="overflow-x-auto">
@@ -96,60 +110,37 @@
                     <thead>
                         <tr class="bg-rose-100/50 text-[11px] font-extrabold text-slate-700">
                             <th class="py-3 px-4 rounded-l-xl">No. Pesanan</th>
+                            <th class="py-3 px-4">Kode Ambil</th>
                             <th class="py-3 px-4">Nama Siswa</th>
-                            <th class="py-3 px-4">Kelas</th>
                             <th class="py-3 px-4">Menu</th>
-                            <th class="py-3 px-4 text-center">Jumlah</th>
                             <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-right rounded-r-xl">Waktu</th>
+                            <th class="py-3 px-4 text-right rounded-r-xl">Total</th>
                         </tr>
                     </thead>
                     <tbody class="text-xs font-semibold text-slate-700">
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-bold text-slate-900">#028</td>
-                            <td class="py-3 px-4">Angelina Putri</td>
-                            <td class="py-3 px-4 text-slate-500">10 AKL</td>
-                            <td class="py-3 px-4">Nasi Ayam Geprek</td>
-                            <td class="py-3 px-4 text-center">2</td>
-                            <td class="py-3 px-4 text-center"><x-badge status="Diproses" /></td>
-                            <td class="py-3 px-4 text-right text-slate-400">09:12</td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-bold text-slate-900">#027</td>
-                            <td class="py-3 px-4">Rafael Wijaya</td>
-                            <td class="py-3 px-4 text-slate-500">10 TKJ</td>
-                            <td class="py-3 px-4">Es Thai Tea</td>
-                            <td class="py-3 px-4 text-center">1</td>
-                            <td class="py-3 px-4 text-center"><x-badge status="Siap" /></td>
-                            <td class="py-3 px-4 text-right text-slate-400">10:21</td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-bold text-slate-900">#026</td>
-                            <td class="py-3 px-4">Celine Hartono</td>
-                            <td class="py-3 px-4 text-slate-500">10 BID</td>
-                            <td class="py-3 px-4">Mie Goreng</td>
-                            <td class="py-3 px-4 text-center">1</td>
-                            <td class="py-3 px-4 text-center"><x-badge status="Diproses" /></td>
-                            <td class="py-3 px-4 text-right text-slate-400">10:18</td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-bold text-slate-900">#025</td>
-                            <td class="py-3 px-4">Kevin Susanto</td>
-                            <td class="py-3 px-4 text-slate-500">11 AKL</td>
-                            <td class="py-3 px-4">Dimsum</td>
-                            <td class="py-3 px-4 text-center">2</td>
-                            <td class="py-3 px-4 text-center"><x-badge status="Selesai" /></td>
-                            <td class="py-3 px-4 text-right text-slate-400">10:12</td>
-                        </tr>
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-bold text-slate-900">#024</td>
-                            <td class="py-3 px-4">Natalie Chen</td>
-                            <td class="py-3 px-4 text-slate-500">11 TKJ</td>
-                            <td class="py-3 px-4">Kentang Goreng</td>
-                            <td class="py-3 px-4 text-center">1</td>
-                            <td class="py-3 px-4 text-center"><x-badge status="Selesai" /></td>
-                            <td class="py-3 px-4 text-right text-slate-400">10:08</td>
-                        </tr>
+                        @forelse ($orders as $order)
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-3 px-4 font-bold text-slate-900">#ORD-{{ $order->id }}</td>
+                                <td class="py-3 px-4 font-black tracking-wider text-[#59142b]">{{ $order->pickup_code ?? '-' }}</td>
+                                <td class="py-3 px-4">{{ $order->user->name ?? 'Murid' }}</td>
+                                <td class="py-3 px-4">
+                                    {{ $order->items->map(fn ($i) => ($i->menu->name ?? 'Menu') . ' x' . $i->quantity)->implode(', ') }}
+                                </td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold
+                                        {{ $order->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : ($order->status === 'processing' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800') }}">
+                                        {{ strtoupper($order->status) }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-bold text-slate-900">
+                                    Rp{{ number_format((int) $order->total_price, 0, ',', '.') }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="py-6 text-center text-slate-400">Belum ada pesanan masuk.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
