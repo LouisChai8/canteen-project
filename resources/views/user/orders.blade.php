@@ -14,9 +14,6 @@
             <h2 class="text-2xl font-bold text-[#59142b]">Pesanan Saya</h2>
             <p class="text-xs text-slate-500">Pantau status pesanan makanan &amp; minumanmu di sini.</p>
         </div>
-        <a href="{{ route('history') }}" class="text-xs font-bold text-[#59142b] hover:underline">
-            Lihat Riwayat &rarr;
-        </a>
     </div>
 
     @if ($orders->isEmpty())

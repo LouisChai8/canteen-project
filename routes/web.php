@@ -34,7 +34,6 @@ Route::middleware(['auth', 'role:user,admin'])->group(function () {
     Route::get('/my-orders', [OrderController::class, 'index'])->name('orders');
     Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
     Route::post('/checkout', [OrderController::class, 'store'])->name('checkout.store');
-    Route::get('/history', [OrderController::class, 'history'])->name('history');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {

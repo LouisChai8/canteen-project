@@ -38,8 +38,6 @@
             @else
                 <span class="opacity-45 cursor-not-allowed select-none" title="Keranjang masih kosong">Pembayaran</span>
             @endif
-
-            <a href="{{ route('history') }}" class="hover:text-pink-200 transition">Riwayat</a>
         </nav>
 
         <div class="flex items-center gap-3">
