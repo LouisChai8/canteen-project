@@ -103,6 +103,7 @@
                     </div>
                     <h2 class="text-base font-extrabold text-slate-900">Pesanan Terbaru</h2>
                 </div>
+                <span class="text-[11px] font-semibold text-slate-400">Klik pesanan untuk melihat detail &amp; catatan</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -114,17 +115,41 @@
                             <th class="py-3 px-4">Nama Siswa</th>
                             <th class="py-3 px-4">Menu</th>
                             <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-right rounded-r-xl">Total</th>
+                            <th class="py-3 px-4 text-right">Total</th>
+                            <th class="py-3 px-4 text-center rounded-r-xl">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="text-xs font-semibold text-slate-700">
                         @forelse ($orders as $order)
-                            <tr class="hover:bg-slate-50 transition">
+                            @php
+                                $orderPayload = [
+                                    'id'          => $order->id,
+                                    'pickup_code' => $order->pickup_code ?? '-',
+                                    'customer'    => $order->user->name ?? 'Murid',
+                                    'status'      => $order->status,
+                                    'notes'       => $order->notes,
+                                    'total_price' => (int) $order->total_price,
+                                    'created_at'  => $order->created_at ? $order->created_at->toIso8601String() : null,
+                                    'items'       => $order->items->map(fn ($i) => [
+                                        'name'     => $i->menu->name ?? 'Menu',
+                                        'quantity' => (int) $i->quantity,
+                                        'price'    => (int) $i->price,
+                                        'subtotal' => (int) $i->price * (int) $i->quantity,
+                                    ])->values(),
+                                ];
+                            @endphp
+                            <tr onclick='openOrderModal(@json($orderPayload))'
+                                class="hover:bg-rose-50/50 transition cursor-pointer group">
                                 <td class="py-3 px-4 font-bold text-slate-900">#ORD-{{ $order->id }}</td>
                                 <td class="py-3 px-4 font-black tracking-wider text-[#59142b]">{{ $order->pickup_code ?? '-' }}</td>
                                 <td class="py-3 px-4">{{ $order->user->name ?? 'Murid' }}</td>
-                                <td class="py-3 px-4">
+                                <td class="py-3 px-4 max-w-xs truncate">
                                     {{ $order->items->map(fn ($i) => ($i->menu->name ?? 'Menu') . ' x' . $i->quantity)->implode(', ') }}
+                                    @if ($order->notes)
+                                        <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#f5efe9] text-[#59142b] border border-[#59142b]/20">
+                                            Ada Catatan
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold
@@ -135,10 +160,16 @@
                                 <td class="py-3 px-4 text-right font-bold text-slate-900">
                                     Rp{{ number_format((int) $order->total_price, 0, ',', '.') }}
                                 </td>
+                                <td class="py-3 px-4 text-center">
+                                    <button type="button"
+                                        class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#f5efe9] text-[#59142b] group-hover:bg-[#59142b] group-hover:text-white transition cursor-pointer">
+                                        Detail
+                                    </button>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-6 text-center text-slate-400">Belum ada pesanan masuk.</td>
+                                <td colspan="7" class="py-6 text-center text-slate-400">Belum ada pesanan masuk.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -146,4 +177,193 @@
             </div>
         </div>
     </main>
+
+    <!-- Modal Detail Pesanan -->
+    <div id="orderDetailModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-fadeIn">
+            <!-- Header Modal -->
+            <div class="bg-[#59142b] text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-white/75 font-semibold">Detail Pesanan</p>
+                    <h3 id="modalOrderId" class="text-lg font-black tracking-wide">#ORD-0</h3>
+                </div>
+                <button type="button" onclick="closeOrderModal()"
+                    class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+                <!-- Info Utama -->
+                <div class="grid grid-cols-2 gap-3 bg-[#f5efe9] p-4 rounded-2xl border border-[#59142b]/15">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-slate-500 block">Nama Siswa</span>
+                        <span id="modalCustomer" class="text-xs font-extrabold text-slate-900">-</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] font-bold uppercase text-slate-500 block">Kode Ambil</span>
+                        <span id="modalPickupCode" class="text-sm font-black tracking-widest text-[#59142b]">-</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-slate-500 block">Waktu Pesan</span>
+                        <span id="modalCreatedAt" class="text-xs font-semibold text-slate-700 block">-</span>
+                        <span id="modalElapsedTime" class="text-[11px] font-bold text-[#59142b] block mt-0.5">-</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] font-bold uppercase text-slate-500 block">Status</span>
+                        <span id="modalStatus" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold">-</span>
+                    </div>
+                </div>
+
+                <!-- Catatan / Notes -->
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">Catatan Pesanan (Notes)</span>
+                    <div id="modalNotesBox" class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-slate-800 font-medium">
+                        <p id="modalNotes" class="whitespace-pre-line">-</p>
+                    </div>
+                </div>
+
+                <!-- Rincian Menu -->
+                <div class="space-y-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 block">Rincian Menu</span>
+                    <div id="modalItemsList" class="divide-y divide-slate-100 border border-slate-100 rounded-2xl px-4">
+                        <!-- Diisi via JS -->
+                    </div>
+                </div>
+
+                <!-- Total -->
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                    <span class="text-xs font-bold text-slate-500 uppercase">Total Pembayaran</span>
+                    <span id="modalTotal" class="text-lg font-black text-[#59142b]">Rp0</span>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeOrderModal()"
+                    class="px-5 py-2.5 rounded-xl bg-[#59142b] hover:bg-[#430f20] text-white text-xs font-bold transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+    const modal = document.getElementById('orderDetailModal');
+    let activeOrderTimestamp = null;
+    let timeTickerInterval = null;
+
+    function formatRupiah(amount) {
+        return 'Rp' + Number(amount || 0).toLocaleString('id-ID');
+    }
+
+    function formatElapsed(isoString) {
+        if (!isoString) return '';
+        const orderTime = new Date(isoString).getTime();
+        if (Number.isNaN(orderTime)) return '';
+
+        const diffSec = Math.max(0, Math.floor((Date.now() - orderTime) / 1000));
+        if (diffSec < 60) return `Baru saja (${diffSec}d lalu)`;
+
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin} menit lalu`;
+
+        const diffHours = Math.floor(diffMin / 60);
+        const remMin = diffMin % 60;
+        return remMin > 0 ? `${diffHours} jam ${remMin} menit lalu` : `${diffHours} jam lalu`;
+    }
+
+    function refreshOrderTime() {
+        const createdAtEl = document.getElementById('modalCreatedAt');
+        const elapsedEl = document.getElementById('modalElapsedTime');
+
+        if (!activeOrderTimestamp) {
+            createdAtEl.textContent = '-';
+            elapsedEl.textContent = '';
+            return;
+        }
+
+        const dateObj = new Date(activeOrderTimestamp);
+        createdAtEl.textContent = dateObj.toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+        elapsedEl.textContent = formatElapsed(activeOrderTimestamp);
+    }
+
+    function openOrderModal(order) {
+        document.getElementById('modalOrderId').textContent = '#ORD-' + order.id;
+        document.getElementById('modalCustomer').textContent = order.customer;
+        document.getElementById('modalPickupCode').textContent = order.pickup_code;
+        document.getElementById('modalTotal').textContent = formatRupiah(order.total_price);
+
+        activeOrderTimestamp = order.created_at || null;
+        refreshOrderTime();
+        clearInterval(timeTickerInterval);
+        timeTickerInterval = setInterval(refreshOrderTime, 1000);
+
+        const statusEl = document.getElementById('modalStatus');
+        statusEl.textContent = String(order.status || '').toUpperCase();
+        statusEl.className = 'inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ' +
+            (order.status === 'completed'
+                ? 'bg-emerald-100 text-emerald-800'
+                : (order.status === 'processing' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'));
+
+        const notesEl = document.getElementById('modalNotes');
+        const notesBox = document.getElementById('modalNotesBox');
+        if (order.notes && order.notes.trim() !== '') {
+            notesEl.textContent = order.notes;
+            notesEl.classList.remove('italic', 'text-slate-400');
+            notesBox.className = 'bg-[#f5efe9] border border-[#59142b]/20 rounded-2xl p-3.5 text-xs text-slate-800 font-semibold';
+        } else {
+            notesEl.textContent = 'Tidak ada catatan dari pembeli.';
+            notesEl.classList.add('italic', 'text-slate-400');
+            notesBox.className = 'bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 text-xs text-slate-400';
+        }
+
+        const itemsList = document.getElementById('modalItemsList');
+        itemsList.innerHTML = '';
+        (order.items || []).forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'py-3 flex items-center justify-between text-xs';
+            row.innerHTML = `
+                <div>
+                    <p class="font-bold text-slate-800">${item.name}</p>
+                    <p class="text-[11px] text-slate-400">${item.quantity} x ${formatRupiah(item.price)}</p>
+                </div>
+                <span class="font-extrabold text-slate-900">${formatRupiah(item.subtotal)}</span>
+            `;
+            itemsList.appendChild(row);
+        });
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+        clearInterval(timeTickerInterval);
+        activeOrderTimestamp = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeOrderModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeOrderModal();
+        }
+    });
+</script>
+@endpush
