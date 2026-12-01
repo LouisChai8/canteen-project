@@ -53,9 +53,12 @@
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3 shrink-0">
-                    <h2 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100">Notes</h2>
-                    <textarea name="notes" rows="3" maxlength="150" placeholder="Tambahkan catatan khusus untuk pesanan Anda..."
-                        class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#59142b] resize-none"></textarea>
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                        <h2 class="text-base font-bold text-slate-800">Notes</h2>
+                        <span id="notesCounter" class="text-[11px] font-semibold text-slate-400">0/150</span>
+                    </div>
+                    <textarea id="notesInput" name="notes" rows="3" maxlength="150" placeholder="Tambahkan catatan khusus untuk pesanan Anda..."
+                        class="w-full text-sm p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#59142b] resize-none">{{ old('notes') }}</textarea>
                 </div>
             </div>
 
@@ -119,4 +122,18 @@
 
         </form>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const notesInput = document.getElementById('notesInput');
+            const notesCounter = document.getElementById('notesCounter');
+            if (notesInput && notesCounter) {
+                const updateCounter = () => {
+                    notesCounter.textContent = `${notesInput.value.length}/150`;
+                };
+                updateCounter();
+                notesInput.addEventListener('input', updateCounter);
+            }
+        });
+    </script>
 @endsection

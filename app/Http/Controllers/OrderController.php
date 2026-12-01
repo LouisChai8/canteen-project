@@ -52,6 +52,10 @@ class OrderController extends Controller
 
     public function store(Request $request)
     {
+        $validated = $request->validate([
+            'notes' => 'nullable|string|max:150',
+        ]);
+
         $userId = auth()->id();
         $cartItems = Cart::with('menu')->where('user_id', $userId)->get();
 
@@ -60,8 +64,10 @@ class OrderController extends Controller
         }
 
         $pickupCode = $this->generatePickupCode();
+        $notes = isset($validated['notes']) ? trim($validated['notes']) : null;
+        $notes = $notes !== '' ? $notes : null;
 
-        DB::transaction(function () use ($userId, $cartItems, $pickupCode) {
+        DB::transaction(function () use ($userId, $cartItems, $pickupCode, $notes) {
             $totalPrice = $cartItems->sum(fn ($item) => (int) $item->menu->price * $item->quantity);
 
             $order = Order::create([
@@ -69,6 +75,7 @@ class OrderController extends Controller
                 'total_price' => $totalPrice,
                 'status'      => 'pending',
                 'pickup_code' => $pickupCode,
+                'notes'       => $notes,
             ]);
 
             foreach ($cartItems as $item) {
@@ -83,7 +90,7 @@ class OrderController extends Controller
             Cart::where('user_id', $userId)->delete();
         });
 
-        return redirect()->route('orders')->with('success', "Pesanan dibuat! Kode Ambil: {$pickupCode}");
+        return redirect()->route('orders')->with('success', "Pesanan dibuat! Kode ambil lo: {$pickupCode}");
     }
 
     public function completeByCode(Request $request)
@@ -104,6 +111,6 @@ class OrderController extends Controller
 
         $order->update(['status' => 'completed']);
 
-        return back()->with('success', "Pesanan #ORD-{$order->id} dengan kode (Kode: {$code}) berhasil diterima!");
+        return back()->with('success', "Pesanan #ORD-{$order->id} (Kode: {$code}) berhasil diserahkan & selesai!");
     }
 }
