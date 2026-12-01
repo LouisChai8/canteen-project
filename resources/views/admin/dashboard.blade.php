@@ -74,10 +74,10 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                         </svg>
                     </div>
-                    <h2 class="text-base font-extrabold text-slate-900">Penjualan Hari Ini</h2>
+                    <h2 id="chartTitle" class="text-base font-extrabold text-slate-900">Penjualan 7 Hari Terakhir</h2>
                 </div>
 
-                <select
+                <select id="chartFilter"
                     class="bg-rose-50/60 border border-rose-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl focus:outline-none cursor-pointer">
                     <option value="today">Hari ini</option>
                     <option value="7days" selected>7 Hari Terakhir</option>

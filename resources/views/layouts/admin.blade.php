@@ -50,27 +50,21 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const chartElem = document.getElementById('salesChart');
-            if (chartElem) {
+            const allChartData = @json($chartData ?? null);
+
+            if (chartElem && allChartData) {
                 const ctx = chartElem.getContext('2d');
                 const gradient = ctx.createLinearGradient(0, 0, 0, 250);
                 gradient.addColorStop(0, 'rgba(89, 20, 43, 0.25)');
                 gradient.addColorStop(1, 'rgba(89, 20, 43, 0.0)');
 
-                new Chart(ctx, {
+                const initialKey = '7days';
+                const salesChart = new Chart(ctx, {
                     type: 'line',
                     data: {
-                        labels: [
-                            ['Sen', '1 Sep'],
-                            ['Sel', '2 Sep'],
-                            ['Rab', '3 Sep'],
-                            ['Kam', '4 Sep'],
-                            ['Jum', '5 Sep'],
-                            ['Sab', '6 Sep'],
-                            ['Min', '7 Sep'],
-                            ['Sen', '8 Sep']
-                        ],
+                        labels: allChartData[initialKey].labels,
                         datasets: [{
-                            data: [210000, 320000, 290000, 460000, 320000, 465000, 350000, 620000],
+                            data: allChartData[initialKey].values,
                             borderColor: '#59142b',
                             borderWidth: 2,
                             backgroundColor: gradient,
@@ -85,16 +79,23 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { display: false }
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return 'Rp' + Number(context.raw).toLocaleString('id-ID');
+                                    }
+                                }
+                            }
                         },
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                max: 800000,
+                                suggestedMax: 50000,
                                 ticks: {
-                                    stepSize: 200000,
                                     callback: function (value) {
-                                        return value === 0 ? '0' : (value / 1000) + 'K';
+                                        if (value === 0) return '0';
+                                        return value >= 1000 ? (value / 1000) + 'K' : value;
                                     },
                                     font: { size: 11, weight: 'bold' },
                                     color: '#64748b'
@@ -111,6 +112,21 @@
                         }
                     }
                 });
+
+                const filterSelect = document.getElementById('chartFilter');
+                const titleElem = document.getElementById('chartTitle');
+
+                if (filterSelect) {
+                    filterSelect.addEventListener('change', function () {
+                        const selected = allChartData[this.value];
+                        if (!selected) return;
+
+                        if (titleElem) titleElem.textContent = selected.title;
+                        salesChart.data.labels = selected.labels;
+                        salesChart.data.datasets[0].data = selected.values;
+                        salesChart.update();
+                    });
+                }
             }
         });
     </script>
