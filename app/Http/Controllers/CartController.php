@@ -14,6 +14,7 @@ class CartController extends Controller
         $request->validate([
             'menu_id' => 'required|exists:menus,id',
             'quantity' => 'required|integer|min:1',
+            'note' => 'nullable|string|max:150',
         ]);
 
         $menu = Menu::findOrFail($request->menu_id);

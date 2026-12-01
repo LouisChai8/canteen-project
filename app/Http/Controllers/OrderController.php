@@ -12,16 +12,16 @@ class OrderController extends Controller
 {
     private function generatePickupCode(): string
     {
-        $chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $characters = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
         do {
-            $code = '';
+            $pickupCode = '';
             for ($i = 0; $i < 6; $i++) {
-                $code .= $chars[random_int(0, strlen($chars) - 1)];
+                $pickupCode .= $characters[random_int(0, strlen($characters) - 1)];
             }
-        } while (Order::where('pickup_code', $code)->exists());
+        } while (Order::where('pickup_code', $pickupCode)->exists());
 
-        return $code;
+        return $pickupCode;
     }
 
     public function index()
@@ -54,6 +54,7 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'notes' => 'nullable|string|max:150',
+            'pickup_time' => 'nullable|string|in:before_class,break_1,break_2,after_school',
         ]);
 
         $userId = auth()->id();
@@ -64,10 +65,10 @@ class OrderController extends Controller
         }
 
         $pickupCode = $this->generatePickupCode();
-        $notes = isset($validated['notes']) ? trim($validated['notes']) : null;
-        $notes = $notes !== '' ? $notes : null;
+        $orderNotes = isset($validated['notes']) ? trim($validated['notes']) : null;
+        $orderNotes = $orderNotes !== '' ? $orderNotes : null;
 
-        DB::transaction(function () use ($userId, $cartItems, $pickupCode, $notes) {
+        DB::transaction(function () use ($userId, $cartItems, $pickupCode, $orderNotes) {
             $totalPrice = $cartItems->sum(fn ($item) => (int) $item->menu->price * $item->quantity);
 
             $order = Order::create([
@@ -75,7 +76,7 @@ class OrderController extends Controller
                 'total_price' => $totalPrice,
                 'status'      => 'pending',
                 'pickup_code' => $pickupCode,
-                'notes'       => $notes,
+                'notes'       => $orderNotes,
             ]);
 
             foreach ($cartItems as $item) {
@@ -93,15 +94,15 @@ class OrderController extends Controller
         return redirect()->route('orders')->with('success', "Pesanan dibuat! Kode ambil lo: {$pickupCode}");
     }
 
-    public function completeByCode(Request $request)
+    public function verifyPickupCode(Request $request)
     {
         $request->validate([
             'pickup_code' => 'required|string',
         ]);
 
-        $code = strtoupper(trim($request->pickup_code));
+        $pickupCode = strtoupper(trim($request->pickup_code));
 
-        $order = Order::where('pickup_code', $code)
+        $order = Order::where('pickup_code', $pickupCode)
             ->whereIn('status', ['pending', 'processing'])
             ->first();
 
@@ -111,6 +112,6 @@ class OrderController extends Controller
 
         $order->update(['status' => 'completed']);
 
-        return back()->with('success', "Pesanan #ORD-{$order->id} (Kode: {$code}) berhasil diserahkan & selesai!");
+        return back()->with('success', "Pesanan #ORD-{$order->id} (Kode: {$pickupCode}) berhasil diserahkan!");
     }
 }

@@ -72,6 +72,13 @@
                         @endforeach
                     </div>
 
+                    @if ($order->notes)
+                        <div class="bg-[#f5efe9] border border-[#59142b]/15 rounded-xl px-3.5 py-2.5 text-xs">
+                            <span class="font-bold text-[#59142b]">Catatan:</span>
+                            <span class="text-slate-700">{{ $order->notes }}</span>
+                        </div>
+                    @endif
+
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                         <div>
                             <span class="text-[10px] text-slate-400 uppercase block font-semibold">Total Pembayaran</span>

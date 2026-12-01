@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body class="bg-[#f8f6f7] font-sans antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-[#f8f6f7] font-sans antialiased min-h-screen flex flex-col">
 
     <!-- Header Navbar -->
     <header class="bg-[#59142b] text-white px-8 py-4 flex items-center justify-between shadow-md relative">
@@ -38,10 +38,12 @@
     </header>
 
     <!-- Content Injector -->
-    @yield('content')
+    <main class="max-w-6xl mx-auto w-full px-6 py-8 flex-1">
+        @yield('content')
+    </main>
 
     <!-- Footer -->
-    <footer class="bg-[#59142b] text-white px-8 py-3 flex items-center justify-between text-xs font-semibold mt-8">
+    <footer class="bg-[#59142b] text-white px-8 py-3 flex items-center justify-between text-xs font-semibold mt-auto">
         <div class="tracking-wider">SEMAT</div>
         <div class="text-white/70">©2026 SEMAT Kelompok 4</div>
     </footer>

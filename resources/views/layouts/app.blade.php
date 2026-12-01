@@ -25,18 +25,27 @@
         <a href="{{ route('catalog') }}" class="text-xl font-bold tracking-wider">SEMAT</a>
 
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium absolute left-1/2 -translate-x-1/2">
-            <a href="{{ route('catalog') }}" class="hover:text-pink-200 transition">Katalog</a>
+            <a href="{{ route('catalog') }}"
+                class="pb-1 transition {{ request()->routeIs('catalog') ? 'text-white border-b-2 border-white font-semibold' : 'text-white/85 hover:text-pink-200' }}">
+                Katalog
+            </a>
 
             @if ($hasActiveOrder)
-                <a href="{{ route('orders') }}" class="hover:text-pink-200 transition">Pesanan Saya</a>
+                <a href="{{ route('orders') }}"
+                    class="pb-1 transition {{ request()->routeIs('orders') ? 'text-white border-b-2 border-white font-semibold' : 'text-white/85 hover:text-pink-200' }}">
+                    Pesanan Saya
+                </a>
             @else
-                <span class="opacity-45 cursor-not-allowed select-none" title="Belum ada pesanan aktif">Pesanan Saya</span>
+                <span class="pb-1 opacity-45 cursor-not-allowed select-none" title="Belum ada pesanan aktif">Pesanan Saya</span>
             @endif
 
             @if ($hasCart)
-                <a href="{{ route('checkout') }}" class="hover:text-pink-200 transition">Pembayaran</a>
+                <a href="{{ route('checkout') }}"
+                    class="pb-1 transition {{ request()->routeIs('checkout') ? 'text-white border-b-2 border-white font-semibold' : 'text-white/85 hover:text-pink-200' }}">
+                    Pembayaran
+                </a>
             @else
-                <span class="opacity-45 cursor-not-allowed select-none" title="Keranjang masih kosong">Pembayaran</span>
+                <span class="pb-1 opacity-45 cursor-not-allowed select-none" title="Keranjang masih kosong">Pembayaran</span>
             @endif
         </nav>
 
@@ -48,7 +57,7 @@
             <form action="{{ route('logout') }}" method="POST" class="inline">
                 @csrf
                 <button type="submit"
-                    class="bg-rose-900/60 hover:bg-rose-900 text-white text-xs font-semibold px-3 py-2 rounded-lg transition"
+                    class="bg-rose-900/60 hover:bg-rose-900 text-white text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer"
                     title="Keluar Akun">
                     Keluar
                 </button>

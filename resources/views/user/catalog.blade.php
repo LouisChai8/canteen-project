@@ -27,7 +27,7 @@
 
     <!-- Hottest Seller Tabs (Filter Best Seller & Redirect Query untuk Katalog Bawah) -->
     <div class="space-y-4">
-        <div class="select-none flex items-center gap-2" id="hotTabs">
+        <div class="select-none flex flex-wrap items-center gap-2" id="hotTabs">
             @php($tabBase = 'text-xs px-5 py-2 rounded-lg font-medium transition text-white')
             <a href="{{ route('catalog', array_filter(['q' => $search])) }}"
                 class="{{ !$category ? 'bg-[#59142b]' : 'bg-[#ba798c] hover:bg-[#a66275]' }} {{ $tabBase }}">Semua</a>
@@ -48,12 +48,14 @@
     <div class="rounded-3xl overflow-hidden shadow-sm relative h-44 md:h-52 bg-white group">
         <img src="{{ asset('images/Banner.png') }}" alt="Promo Banner" class="w-full h-full object-cover object-left">
 
-        <button class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-sm text-white flex items-center justify-center transition">
+        <button type="button" aria-label="Banner sebelumnya"
+            class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-sm text-white flex items-center justify-center transition cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
         </button>
-        <button class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-sm text-white flex items-center justify-center transition">
+        <button type="button" aria-label="Banner berikutnya"
+            class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-sm text-white flex items-center justify-center transition cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
             </svg>
@@ -91,7 +93,8 @@
 <!-- Modal Detail Makanan -->
 <div id="detailModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl relative my-auto max-h-[90vh] overflow-y-auto">
-        <button onclick="closeDetailModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 z-10">
+        <button type="button" onclick="closeDetailModal()" aria-label="Tutup modal"
+            class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 z-10 cursor-pointer">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -121,13 +124,14 @@
                 <span id="modalPrice" class="text-sm font-extrabold text-[#59142b]"></span>
             </div>
             <div class="flex items-center gap-3 bg-slate-100 px-3 py-1.5 rounded-full">
-                <button type="button" onclick="changeQty(-1)" class="w-6 h-6 rounded-full bg-white text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center hover:bg-slate-200">-</button>
+                <button type="button" onclick="changeQty(-1)" class="w-6 h-6 rounded-full bg-white text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center hover:bg-slate-200 cursor-pointer">-</button>
                 <span id="modalQty" class="text-xs font-bold text-slate-800">1</span>
-                <button type="button" onclick="changeQty(1)" class="w-6 h-6 rounded-full bg-[#59142b] text-white font-bold text-xs shadow-sm flex items-center justify-center hover:opacity-90">+</button>
+                <button type="button" onclick="changeQty(1)" class="w-6 h-6 rounded-full bg-[#59142b] text-white font-bold text-xs shadow-sm flex items-center justify-center hover:opacity-90 cursor-pointer">+</button>
             </div>
         </div>
 
-        <button id="modalAddBtn" onclick="addToCart()" class="w-full mt-4 bg-[#59142b] text-white text-xs font-bold py-3 rounded-2xl hover:opacity-90 transition shadow-md">
+        <button type="button" id="modalAddBtn" onclick="addToCart()"
+            class="w-full mt-4 bg-[#59142b] text-white text-xs font-bold py-3 rounded-2xl hover:opacity-90 transition shadow-md cursor-pointer">
             Tambah Ke Keranjang
         </button>
     </div>
@@ -156,7 +160,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
                     </svg>
                 </div>
-                <p id="floatingTotalPrice" class="text-sm font-extrabold text-white">RP 0</p>
+                <p id="floatingTotalPrice" class="text-sm font-extrabold text-white">Rp0</p>
             </div>
         </div>
 
@@ -187,18 +191,16 @@
     let selectedLevel = 1;
     let isDrawerOpen = false;
 
-    // Format Rupiah
     function formatRupiah(angka) {
-        return 'RP ' + Number(angka).toLocaleString('id-ID');
+        return 'Rp' + Number(angka || 0).toLocaleString('id-ID');
     }
 
-    // Tampilkan Toast Notifikasi
     function showToast(message, isSuccess = true) {
         const toast = document.getElementById('toast');
         toast.textContent = message;
         toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-[60] text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-sm text-center ' +
             (isSuccess ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
-        
+
         toast.classList.remove('hidden');
         clearTimeout(toast.timeout);
         toast.timeout = setTimeout(() => {
@@ -206,36 +208,30 @@
         }, 2500);
     }
 
-    // Helper untuk request API Keranjang
     async function sendRequest(url, method, data = null) {
-        try {
-            const response = await fetch(url, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': CSRF
-                },
-                body: data ? JSON.stringify(data) : null
-            });
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': CSRF
+            },
+            body: data ? JSON.stringify(data) : null
+        });
 
-            const result = await response.json();
-            if (result.cart) {
-                cart = result.cart;
-                updateFloatingCart();
-            }
-
-            if (!response.ok) {
-                throw new Error(result.message || 'Terjadi kesalahan pada sistem.');
-            }
-
-            return result;
-        } catch (error) {
-            throw error;
+        const result = await response.json();
+        if (result.cart) {
+            cart = result.cart;
+            updateFloatingCart();
         }
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Terjadi kesalahan pada sistem.');
+        }
+
+        return result;
     }
 
-    // Modal Detail Makanan
     function openDetailModal(id) {
         const menu = MENUS[id];
         if (!menu) return;
@@ -251,7 +247,6 @@
         document.getElementById('modalQty').textContent = currentQty;
         document.getElementById('itemNotes').value = '';
 
-        // Cek jika menu makanan pedas (ayam geprek / mie goreng)
         const levelContainer = document.getElementById('levelContainer');
         const isSpicy = ['ayam geprek', 'mie goreng'].some(name => menu.name.toLowerCase().includes(name));
 
@@ -261,13 +256,13 @@
             levelOptions.innerHTML = '';
 
             for (let i = 1; i <= 5; i++) {
-                const activeClass = i === 1 
-                    ? 'bg-[#59142b] text-white border-[#59142b]' 
+                const activeClass = i === 1
+                    ? 'bg-[#59142b] text-white border-[#59142b]'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#59142b]';
 
                 levelOptions.innerHTML += `
-                    <button type="button" onclick="selectLevel(${i}, this)" 
-                        class="level-btn border rounded-xl py-2 text-xs font-bold transition flex flex-col items-center justify-center ${activeClass}">
+                    <button type="button" onclick="selectLevel(${i}, this)"
+                        class="level-btn border rounded-xl py-2 text-xs font-bold transition flex flex-col items-center justify-center cursor-pointer ${activeClass}">
                         <span>Lvl ${i}</span>
                     </button>
                 `;
@@ -286,9 +281,9 @@
     function selectLevel(level, element) {
         selectedLevel = level;
         document.querySelectorAll('.level-btn').forEach(btn => {
-            btn.className = 'level-btn border rounded-xl py-2 text-xs font-bold transition flex flex-col items-center justify-center bg-slate-50 text-slate-700 border-slate-200 hover:border-[#59142b]';
+            btn.className = 'level-btn border rounded-xl py-2 text-xs font-bold transition flex flex-col items-center justify-center cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:border-[#59142b]';
         });
-        element.className = 'level-btn border rounded-xl py-2 text-xs font-bold transition flex flex-col items-center justify-center bg-[#59142b] text-white border-[#59142b]';
+        element.className = 'level-btn border rounded-xl py-2 text-xs font-bold transition flex flex-col items-center justify-center cursor-pointer bg-[#59142b] text-white border-[#59142b]';
     }
 
     function changeQty(amount) {
@@ -297,11 +292,10 @@
         document.getElementById('modalQty').textContent = currentQty;
     }
 
-    // Tambah ke keranjang dari modal
     async function addToCart() {
         let noteParts = [];
         const isSpicy = ['ayam geprek', 'mie goreng'].some(name => currentMenu.name.toLowerCase().includes(name));
-        
+
         if (isSpicy) {
             noteParts.push(`Level Pedas ${selectedLevel}`);
         }
@@ -331,7 +325,6 @@
         }
     }
 
-    // Tombol plus kecil langsung di kartu menu
     async function quickAdd(id) {
         const menu = MENUS[id];
         if (!menu) return;
@@ -354,7 +347,6 @@
         }
     }
 
-    // Hapus item dari keranjang
     async function removeCartItem(itemId) {
         try {
             const url = REMOVE_URL.replace(':id', itemId);
@@ -368,10 +360,9 @@
         }
     }
 
-    // Update tampilan floating cart di bawah
     function updateFloatingCart() {
         const floatingCart = document.getElementById('floatingCart');
-        
+
         if (cart.count > 0) {
             document.getElementById('floatingItemCount').textContent = cart.count;
             document.getElementById('floatingItemText').textContent = cart.count + ' Item terpilih';
@@ -383,7 +374,6 @@
         }
     }
 
-    // Render daftar item di drawer keranjang
     function renderCartList() {
         const container = document.getElementById('cartItemsList');
         container.innerHTML = '';
@@ -396,7 +386,7 @@
                         ${item.note ? `<p class="text-[11px] text-slate-300 italic">${item.note}</p>` : ''}
                         <p class="font-extrabold text-white/90 pt-1">${formatRupiah(item.subtotal)}</p>
                     </div>
-                    <button onclick="removeCartItem(${item.id})" class="text-rose-300 hover:text-rose-100 p-1" title="Hapus">
+                    <button type="button" onclick="removeCartItem(${item.id})" class="text-rose-300 hover:text-rose-100 p-1 cursor-pointer" title="Hapus">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                         </svg>
@@ -406,7 +396,6 @@
         });
     }
 
-    // Buka/Tutup Drawer Keranjang
     function toggleCartDrawer() {
         if (cart.items.length === 0) {
             closeCartDrawer();
@@ -434,7 +423,17 @@
         document.getElementById('cartBackdrop').classList.add('hidden');
     }
 
-    // Inisialisasi floating cart saat halaman pertama kali dimuat
+    document.getElementById('detailModal').addEventListener('click', function (e) {
+        if (e.target === this) closeDetailModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeDetailModal();
+            closeCartDrawer();
+        }
+    });
+
     updateFloatingCart();
 </script>
 @endsection

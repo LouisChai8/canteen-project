@@ -69,17 +69,18 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         @php
-                            $times = [
-                                'sebelum_masuk'  => 'Sebelum masuk',
-                                'istirahat_1'    => 'Istirahat pertama',
-                                'istirahat_2'    => 'Istirahat kedua',
-                                'pulang_sekolah' => 'Setelah pulang sekolah',
+                            $pickupTimes = [
+                                'before_class' => 'Sebelum masuk',
+                                'break_1'      => 'Istirahat pertama',
+                                'break_2'      => 'Istirahat kedua',
+                                'after_school' => 'Setelah pulang sekolah',
                             ];
                         @endphp
 
-                        @foreach ($times as $val => $label)
+                        @foreach ($pickupTimes as $value => $label)
                             <label class="cursor-pointer">
-                                <input type="radio" name="waktu_pengambilan" value="{{ $val }}" class="peer hidden" @checked($loop->first)>
+                                <input type="radio" name="pickup_time" value="{{ $value }}" class="peer hidden"
+                                    @checked(old('pickup_time', 'before_class') === $value)>
                                 <div class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl transition duration-200 bg-[#ba798c]/30 text-slate-700 hover:bg-[#ba798c]/50 peer-checked:bg-[#59142b] peer-checked:text-white peer-checked:shadow-sm">
                                     <span class="text-xs font-semibold text-center">{{ $label }}</span>
                                 </div>

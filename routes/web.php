@@ -38,5 +38,5 @@ Route::middleware(['auth', 'role:user,admin'])->group(function () {
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-    Route::post('/admin/orders/verify-code', [OrderController::class, 'completeByCode'])->name('orders.verify_code');
+    Route::post('/admin/orders/verify-code', [OrderController::class, 'verifyPickupCode'])->name('orders.verify_code');
 });
